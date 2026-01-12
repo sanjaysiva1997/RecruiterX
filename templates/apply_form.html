@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="apply-form-container">
+        <div class="job-details">
+            <h1>{{ job.title }}</h1>
+            <p class="company-info">{{ job.company }} • {{ job.location }}</p>
+            <div class="job-meta">
+                <span class="job-type">{{ job.job_type }}</span>
+                {% if job.salary %}
+                <span class="salary">{{ job.salary }}</span>
+                {% endif %}
+            </div>
+
+            <div class="job-description">
+                <h3>About this job</h3>
+                <p>{{ job.description }}</p>
+
+                {% if job.requirements %}
+                <h4>Requirements</h4>
+                <p>{{ job.requirements }}</p>
+                {% endif %}
+
+                {% if job.benefits %}
+                <h4>Benefits</h4>
+                <p>{{ job.benefits }}</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="apply-section">
+            <h2>Apply for this position</h2>
+            <p class="apply-instruction">Share your resume to apply. Our AI will analyze your qualifications.</p>
+
+            <div id="loginPrompt" class="login-prompt">
+                <p>You need to be logged in to apply for this job.</p>
+                <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Apply</a>
+                <p class="or-text">or</p>
+                <p class="signup-text">Don't have an account? <a href="{{ url_for('login') }}">Sign up with Google</a></p>
+            </div>
+
+            {% if current_user.is_authenticated %}
+            <form id="applyForm" class="apply-form" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="resume">Upload Your Resume (PDF, DOC, DOCX) *</label>
+                    <div class="file-upload">
+                        <input type="file" id="resume" name="resume" accept=".pdf,.doc,.docx" required>
+                        <label for="resume" class="file-label">
+                            <span class="upload-icon">📄</span>
+                            <span class="upload-text">Click to upload or drag and drop</span>
+                            <span class="upload-hint">PDF, DOC, or DOCX (max 10MB)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="coverLetter">Cover Letter (Optional)</label>
+                    <textarea id="coverLetter" name="cover_letter" rows="5" placeholder="Tell us why you're interested in this position..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg">Submit Application</button>
+            </form>
+
+            <div id="successMessage" class="success-message" style="display: none;">
+                <h3>✓ Application Submitted!</h3>
+                <p>Thank you for applying! The hiring team will review your resume and get back to you soon.</p>
+                <a href="{{ url_for('view_applications') }}" class="btn btn-secondary">View My Applications</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.apply-form-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    margin: 30px auto;
+    max-width: 1200px;
+}
+
+.job-details {
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.job-details h1 {
+    margin: 0 0 10px 0;
+    color: #333;
+}
+
+.company-info {
+    color: #666;
+    font-size: 1.1em;
+    margin: 0 0 15px 0;
+}
+
+.job-meta {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.job-type {
+    background: #e3f2fd;
+    color: #1976d2;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+.salary {
+    background: #f3e5f5;
+    color: #7b1fa2;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    font-weight: 500;
+}
+
+.job-description {
+    margin-top: 20px;
+}
+
+.job-description h3 {
+    color: #333;
+    margin-top: 0;
+}
+
+.job-description h4 {
+    color: #666;
+    margin-top: 15px;
+    margin-bottom: 8px;
+}
+
+.job-description p {
+    color: #666;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.apply-section {
+    background: white;
+    padding: 30px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    height: fit-content;
+}
+
+.apply-section h2 {
+    margin-top: 0;
+}
+
+.apply-instruction {
+    color: #666;
+    font-size: 0.95em;
+    margin-bottom: 20px;
+}
+
+.login-prompt {
+    text-align: center;
+    padding: 20px;
+    background: #f5f5f5;
+    border-radius: 8px;
+}
+
+.login-prompt p {
+    margin: 10px 0;
+    color: #666;
+}
+
+.or-text {
+    color: #999;
+    margin: 15px 0 10px 0 !important;
+    font-size: 0.9em;
+}
+
+.signup-text a {
+    color: #4CAF50;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.apply-form {
+    display: grid;
+    gap: 20px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.file-upload {
+    position: relative;
+}
+
+#resume {
+    display: none;
+}
+
+.file-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    border: 2px dashed #4CAF50;
+    border-radius: 8px;
+    background: #f9fff8;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.file-label:hover {
+    background: #f0fdf4;
+    border-color: #45a049;
+}
+
+.upload-icon {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+}
+
+.upload-text {
+    font-weight: bold;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.upload-hint {
+    font-size: 0.9em;
+    color: #999;
+}
+
+textarea {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-family: inherit;
+    resize: vertical;
+}
+
+textarea:focus {
+    outline: none;
+    border-color: #4CAF50;
+    box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+}
+
+.btn-lg {
+    padding: 12px 30px;
+    font-size: 1.05em;
+    margin-top: 10px;
+}
+
+.success-message {
+    background: #e8f5e9;
+    border-left: 4px solid #4CAF50;
+    padding: 20px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.success-message h3 {
+    color: #2e7d32;
+    margin-top: 0;
+}
+
+.success-message p {
+    color: #555;
+    margin: 10px 0;
+}
+
+@media (max-width: 968px) {
+    .apply-form-container {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .apply-section {
+        height: auto;
+    }
+}
+
+@media (max-width: 600px) {
+    .apply-form-container {
+        margin: 20px 0;
+    }
+
+    .job-details,
+    .apply-section {
+        padding: 20px;
+    }
+
+    .job-meta {
+        gap: 10px;
+    }
+}
+</style>
+
+<script>
+{% if current_user.is_authenticated %}
+document.getElementById('applyForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData();
+    formData.append('job_id', '{{ job.id }}');
+    formData.append('resume', document.getElementById('resume').files[0]);
+    formData.append('cover_letter', document.getElementById('coverLetter').value);
+
+    try {
+        const response = await fetch('{{ url_for("submit_resume") }}', {
+            method: 'POST',
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            document.getElementById('applyForm').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'block';
+        } else {
+            alert('Error: ' + data.message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred while submitting your application');
+    }
+});
+{% endif %}
+</script>
+{% endblock %}

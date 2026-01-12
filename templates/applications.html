@@ -1,0 +1,176 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications - ATS{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/applications.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="applications-container">
+    <!-- Header with Search -->
+    <div class="apps-header">
+        <div class="header-content">
+            <h1>My Applications</h1>
+            <p>{{ total_applications }} application{{ 's' if total_applications != 1 else '' }}</p>
+        </div>
+        <input type="text" id="searchInput" class="search-input" placeholder="🔍 Search by job title, company, or status...">
+    </div>
+
+    <!-- Main Content -->
+    {% if applications %}
+    <div class="apps-content">
+        <!-- Applications List -->
+        <div class="apps-list-container">
+            <div class="apps-list" id="applicationsList">
+                {% for app in applications %}
+                <div class="app-card" data-app-id="{{ app.id }}">
+                    <div class="app-card-header">
+                        <div class="app-card-title">
+                            <h3>{{ app.jobs.title if app.jobs else 'Position' }}</h3>
+                            <span class="company-badge">{{ app.jobs.company if app.jobs else 'Company' }}</span>
+                        </div>
+                        <div class="app-card-meta">
+                            <span class="status-badge status-{{ app.application_status.lower() }}">{{ app.application_status }}</span>
+                            <span class="date-badge">{{ app.created_at[:10] if app.created_at else 'N/A' }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="app-card-body">
+                        <div class="app-info-row">
+                            <span class="app-info-icon">📍</span>
+                            <span class="app-info-text">{{ app.jobs.location if app.jobs else 'N/A' }}</span>
+                        </div>
+                        <div class="app-info-row">
+                            <span class="app-info-icon">💼</span>
+                            <span class="app-info-text">{{ app.jobs.job_type if app.jobs else 'N/A' }} · {{ app.jobs.salary if app.jobs else 'N/A' }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Details Panel -->
+        <div class="apps-details-panel" id="detailsSection" style="display: none;">
+            <button class="btn-close-details" id="backBtn">✕</button>
+            
+            <div class="details-content">
+                <!-- Quick Info -->
+                <div class="detail-section quick-info">
+                    <div class="info-grid">
+                        <div class="info-block">
+                            <span class="info-label">Applied As</span>
+                            <span class="info-value" id="detailName">—</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="info-label">Email</span>
+                            <span class="info-value" id="detailEmail">—</span>
+                        </div>
+                        <div class="info-block">
+                            <span class="info-label">Contact</span>
+                            <span class="info-value" id="detailContact">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Details -->
+                <div class="detail-section">
+                    <h3 class="section-title">📋 Job Details</h3>
+                    <div class="job-details-grid">
+                        <div class="job-detail-item">
+                            <span class="label">Position</span>
+                            <span class="value" id="detailJobTitle">—</span>
+                        </div>
+                        <div class="job-detail-item">
+                            <span class="label">Company</span>
+                            <span class="value" id="detailJobCompany">—</span>
+                        </div>
+                        <div class="job-detail-item">
+                            <span class="label">Location</span>
+                            <span class="value" id="detailJobLocation">—</span>
+                        </div>
+                        <div class="job-detail-item">
+                            <span class="label">Type</span>
+                            <span class="value" id="detailJobType">—</span>
+                        </div>
+                        <div class="job-detail-item">
+                            <span class="label">Salary</span>
+                            <span class="value" id="detailJobSalary">—</span>
+                        </div>
+                        <div class="job-detail-item">
+                            <span class="label">Status</span>
+                            <span class="value" id="detailStatus">—</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Analysis Score -->
+                <div class="detail-section">
+                    <h3 class="section-title">📊 Match Analysis</h3>
+                    
+                    <div id="analysisLoading" class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Analyzing your fit...</p>
+                    </div>
+
+                    <div id="analysisContent" style="display: none;">
+                        <div class="overall-fit">
+                            <div class="fit-score-circle" id="overallScore">—</div>
+                            <span class="fit-label">Overall Match</span>
+                        </div>
+
+                        <div class="fit-breakdown">
+                            <div class="fit-item">
+                                <span class="fit-name">Experience</span>
+                                <span class="fit-score" id="scoreExperience">—</span>
+                            </div>
+                            <div class="fit-item">
+                                <span class="fit-name">Skills</span>
+                                <span class="fit-score" id="scoreTechnical">—</span>
+                            </div>
+                            <div class="fit-item">
+                                <span class="fit-name">Achievements</span>
+                                <span class="fit-score" id="scoreAchievements">—</span>
+                            </div>
+                            <div class="fit-item">
+                                <span class="fit-name">Education</span>
+                                <span class="fit-score" id="scoreEducation">—</span>
+                            </div>
+                        </div>
+
+                        <div class="analysis-insights">
+                            <div class="insight-section">
+                                <h4>💡 Fit Reasoning</h4>
+                                <p id="fitReasoning" class="reasoning-text"></p>
+                            </div>
+                        </div>
+
+                        <div class="resume-action">
+                            <a href="#" id="resumeLink" class="btn-resume" target="_blank">📥 View Resume</a>
+                        </div>
+                    </div>
+
+                    <div id="analysisError" style="display: none;">
+                        <p class="text-muted">Analysis not available yet</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h2>No Applications Yet</h2>
+        <p>Start applying to jobs to see them here</p>
+        <a href="/" class="btn-primary">Browse Jobs</a>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/applications.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Role - ATS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .role-selection-container {
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .role-selection-content {
+            background: white;
+            border-radius: 20px;
+            padding: 80px 60px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .role-selection-content h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 2.8em;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.3em;
+            margin-bottom: 50px;
+            font-weight: 500;
+        }
+
+        .role-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .role-card {
+            background: white;
+            border: 3px solid #eee;
+            border-radius: 16px;
+            padding: 50px 40px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .recruiter-card::before {
+            background: linear-gradient(90deg, #2196F3, #0b7dda);
+        }
+
+        .role-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+            border-color: transparent;
+        }
+
+        .candidate-card:hover {
+            background: #f9fff8;
+        }
+
+        .candidate-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .recruiter-card:hover {
+            background: #f0f5f8;
+        }
+
+        .recruiter-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .role-icon {
+            font-size: 5em;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .role-card h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 2em;
+            font-weight: 600;
+        }
+
+        .role-card p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.05em;
+            line-height: 1.6;
+            min-height: 60px;
+        }
+
+        .role-benefits {
+            margin: 35px 0;
+            text-align: left;
+        }
+
+        .role-benefits ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .role-benefits li {
+            color: #555;
+            padding: 12px 0;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-large {
+            width: 100%;
+            padding: 16px 32px;
+            font-size: 1.1em;
+            margin-top: 20px;
+            border: none;
+            cursor: pointer;
+            border-radius: 10px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #2196F3, #0b7dda);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: scale(1.02);
+            box-shadow: 0 8px 25px rgba(33, 150, 243, 0.4);
+        }
+
+        .role-disclaimer {
+            color: #999;
+            font-size: 0.95em;
+            margin-top: 20px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #999;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        @media (max-width: 900px) {
+            .role-options {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .role-selection-content {
+                padding: 60px 40px;
+            }
+
+            .role-selection-content h1 {
+                font-size: 2.2em;
+            }
+
+            .subtitle {
+                font-size: 1.1em;
+                margin-bottom: 40px;
+            }
+
+            .role-card {
+                padding: 40px 30px;
+            }
+
+            .role-icon {
+                font-size: 4em;
+            }
+
+            .role-card h2 {
+                font-size: 1.6em;
+            }
+
+            .btn-large {
+                padding: 14px 24px;
+                font-size: 1em;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .role-selection-content {
+                padding: 40px 25px;
+            }
+
+            .role-selection-content h1 {
+                font-size: 1.8em;
+            }
+
+            .subtitle {
+                font-size: 1em;
+                margin-bottom: 30px;
+            }
+
+            .role-card {
+                padding: 30px 20px;
+            }
+
+            .role-icon {
+                font-size: 3.5em;
+            }
+
+            .role-card h2 {
+                font-size: 1.4em;
+            }
+
+            .role-card p {
+                font-size: 0.95em;
+            }
+
+            .role-benefits li {
+                font-size: 0.9em;
+                padding: 10px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="role-selection-container">
+        <div class="role-selection-content">
+            <h1>Welcome to ATS!</h1>
+            <p class="subtitle">What brings you here? Choose your role to get started.</p>
+            
+            <div class="role-options">
+                <!-- Candidate Option -->
+                <div class="role-card candidate-card" onclick="selectRole('candidate')">
+                    <div class="role-icon">👤</div>
+                    <h2>Looking to get hired?</h2>
+                    <p>Browse job listings, apply to positions, and track your applications</p>
+                    <div class="role-benefits">
+                        <ul>
+                            <li>✓ Browse available jobs</li>
+                            <li>✓ Apply with your resume</li>
+                            <li>✓ Get AI-powered feedback</li>
+                            <li>✓ Track applications</li>
+                        </ul>
+                    </div>
+                    <button class="btn-large btn-primary">Continue as Candidate</button>
+                </div>
+
+                <!-- Recruiter Option -->
+                <div class="role-card recruiter-card" onclick="selectRole('recruiter')">
+                    <div class="role-icon">💼</div>
+                    <h2>I'm hiring</h2>
+                    <p>Post jobs, manage applications, and find the best candidates</p>
+                    <div class="role-benefits">
+                        <ul>
+                            <li>✓ Post job listings</li>
+                            <li>✓ Share unique links</li>
+                            <li>✓ View qualified candidates</li>
+                            <li>✓ AI candidate analysis</li>
+                        </ul>
+                    </div>
+                    <button class="btn-large btn-success">Continue as Recruiter</button>
+                </div>
+            </div>
+
+            <p class="role-disclaimer">💡 Tip: You can change your role anytime in settings</p>
+
+            <div class="loading" id="loadingSpinner">
+                <p>Setting up your account...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function selectRole(role) {
+            try {
+                // Show loading state
+                document.getElementById('loadingSpinner').classList.add('active');
+
+                const response = await fetch('/api/choose-role', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ role: role })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Redirect to appropriate dashboard
+                    if (role === 'recruiter') {
+                        window.location.href = '/recruiter/dashboard';
+                    } else {
+                        window.location.href = '/candidate-dashboard';
+                    }
+                } else {
+                    alert('Error: ' + data.message);
+                    document.getElementById('loadingSpinner').classList.remove('active');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+                document.getElementById('loadingSpinner').classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
